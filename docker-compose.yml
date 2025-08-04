@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  diabetes-prediction-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diabetes-prediction-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount volumes for persistent storage
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+    environment:
+      - PYTHONPATH=/app
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - diabetes-network
+
+  # Optional: Add a monitoring service
+  # diabetes-monitoring:
+  #   image: prom/prometheus:latest
+  #   container_name: diabetes-monitoring
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+  #   networks:
+  #     - diabetes-network
+
+networks:
+  diabetes-network:
+    driver: bridge
+
+volumes:
+  models-data:
+  logs-data:
